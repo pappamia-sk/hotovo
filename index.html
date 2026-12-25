@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Úloha splnená · Pappa Mia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#060626;--or:#F59A29;--ink:#060626;--mute:#6b6b80}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--navy);font-family:Montserrat,Arial,sans-serif;color:var(--ink);padding:24px 16px}
+.card{background:#fff;border-radius:22px;max-width:440px;width:100%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center}
+.top{background:var(--navy);color:#fff;padding:18px 20px 14px;font-weight:800;letter-spacing:.02em;font-size:20px}
+.top span{display:block;color:var(--or);font-weight:700;font-size:13px;letter-spacing:0;margin-top:2px}
+.bar{height:6px;background:var(--or)}
+.body{padding:30px 26px 30px}
+.check{width:118px;height:118px;margin:4px auto 18px;border-radius:50%;background:var(--or);display:grid;place-items:center;animation:pop .55s cubic-bezier(.2,1.4,.4,1) both}
+.check svg{width:62px;height:62px}
+.check path{stroke:var(--navy);stroke-width:9;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:draw .45s .35s ease-out forwards}
+h1{font-size:27px;line-height:1.15;margin:0 0 8px}
+.lead{font-size:16px;color:var(--mute);margin:0 0 18px}
+.task{background:#fff6ea;border:2px solid var(--or);border-radius:14px;padding:14px 16px;font-weight:700;font-size:16px;line-height:1.4;margin:0 0 18px}
+.task:empty{display:none}
+.note{font-size:13px;color:var(--mute);margin:0}
+.err h1{color:#b42318}.again .check{background:#e9e9f0}.again .check path{stroke:#6b6b80}.again .task{background:#f4f4f7;border-color:#d6d6e0;color:#6b6b80}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.check path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="conf" id="conf" aria-hidden="true"></div>
+<main class="card" id="card">
+  <div class="top">PAPPA MIA<span>Úlohy z porád</span></div>
+  <div class="bar"></div>
+  <div class="body">
+    <div class="check" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M14 34 L27 46 L50 20"/></svg></div>
+    <h1 id="h">Ďakujeme!</h1>
+    <p class="lead" id="lead">Úloha je zapísaná ako splnená.</p>
+    <p class="task" id="task"></p>
+    <p class="note" id="note">Toto okno môžete zavrieť.</p>
+  </div>
+</main>
+<script>
+{
+  const HOOK='https://hooks.zapier.com/hooks/catch/27747832/Cg0blDFMyzVyVmm2I/';
+  const p=new URLSearchParams(location.search);
+  const id=(p.get('id')||'').trim(),n=(p.get('n')||'').trim().slice(0,40),t=(p.get('t')||'').trim().slice(0,200);
+  const $=i=>document.getElementById(i);
+  if(!/^[A-Za-z0-9_-]{6,80}$/.test(id)){
+    document.getElementById('card').classList.add('err');
+    $('h').textContent='Odkaz nie je úplný';
+    $('lead').textContent='Úlohu sa nepodarilo zapísať. Otvorte prosím odkaz priamo z e-mailu.';
+    document.querySelector('.check').style.display='none';
+    $('note').textContent='';
+  }else{
+    let seen=null;try{seen=JSON.parse(localStorage.getItem('pm-hotovo')||'{}')}catch{seen={}}
+    const prev=seen[id];
+    $('task').textContent=t;
+    if(prev){
+      const d=new Date(prev),f=d.getDate()+'. '+(d.getMonth()+1)+'. o '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+      document.getElementById('card').classList.add('again');
+      $('h').textContent='Táto úloha už je hotová';
+      $('lead').textContent='Zapísali sme ju '+f+'. Netreba nič robiť.';
+    }else{
+    $('h').textContent=n?'Ďakujeme, '+n+'!':'Ďakujeme!';
+    try{seen[id]=new Date().toISOString();localStorage.setItem('pm-hotovo',JSON.stringify(seen))}catch{}
+    new Image().src=HOOK+'?id='+encodeURIComponent(id)+'&_='+Date.now();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const c=$('conf'),cols=['#F59A29','#ffffff','#ffd29a','#f7b75e'];
+      for(let k=0;k<70;k++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';e.style.background=cols[k%4];e.style.animationDuration=(2.2+Math.random()*2)+'s';e.style.animationDelay=(Math.random()*.8)+'s';c.appendChild(e)}
+    }
+    }
+  }
+}
+</script>
+</body>
+</html>
